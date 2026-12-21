@@ -481,7 +481,7 @@
       clearHint();
       if (action.type === 'draw') {
         stockButton.classList.add('hint-glow');
-        waste.firstElementChild.classList.add('hint-glow');
+        waste.lastElementChild.classList.add('hint-glow');
         notify(round.state.stock.length ? 'Возьмите карты из колоды.' : 'Верните сброс в колоду.');
       } else {
         const [id] = E.cardsAt(round.state, action.from);

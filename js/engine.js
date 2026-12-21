@@ -31,6 +31,7 @@
       const height = state.home[from.col];
       return height ? [13 * from.col + height] : [];
     }
+    if (from.area !== 'table' || !Number.isInteger(from.row) || from.row < 0) return [];
     const cards = state.table[from.col]?.slice(from.row) || [];
     return cards.every((card, i) => card > 0 && (!i || fits(card, cards[i - 1]))) ? cards : [];
   }
@@ -40,8 +41,10 @@
   const allOpen = state => state.table.every(pile => pile.every(card => card > 0));
 
   function legal(state, action) {
+    if (!action) return false;
     if (action.type === 'draw') return Boolean(state.stock.length || state.waste.length);
     if (action.type === 'joker') return state.table[action.col]?.[action.row] < 0;
+    if (action.type !== 'move' || !action.from || !action.to) return false;
     const { from, to } = action;
     if (from.area === to.area && from.col === to.col) return false;
     const cards = cardsAt(state, from);

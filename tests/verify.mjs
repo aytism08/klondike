@@ -37,6 +37,12 @@ const position = {
   mode: 1, home: [0, 0, 0, 0], waste: [1], stock: [],
   table: [[-5, 19, 5], [7], [-10, -11, 8], [], [], [], []]
 };
+const toSpades = { area: 'home', col: 0 };
+const aceTable = { ...position, waste: [], table: [[1], [], [], [], [], [], []] };
+for (const from of [{ area: 'stock', col: 0, row: 0 }, { area: 'table', col: 0, row: -1 }]) {
+  assert.equal(E.apply(aceTable, { type: 'move', from, to: toSpades }), null);
+}
+assert.equal(E.apply(aceTable, { type: 'unknown', from: { area: 'table', col: 0, row: 0 }, to: toSpades }), null);
 assert.equal(E.targets(position, { area: 'waste' })[0].to.area, 'home');
 const moved = E.apply(position, { type: 'move', from: { area: 'table', col: 0, row: 1 }, to: { area: 'table', col: 1 } });
 assert.deepEqual(moved.table[0], [5]);
