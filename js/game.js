@@ -253,10 +253,11 @@
       waste.append(card);
     });
     market.append(document.createElement('div'));
-    state.home.forEach((height, suit) => {
+    for (const suit of [0, 1, 3, 2]) {
+      const height = state.home[suit];
       const el = pile(market, 'home', suit, suits[suit], 'Дом');
       if (height) el.append(makeCard(13 * suit + height, 'home', suit, 0));
-    });
+    }
     state.table.forEach((cards, col) => {
       const el = pile(tableau, 'table', col, '·', 'Столбец');
       cards.forEach((value, row) => {
