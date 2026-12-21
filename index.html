@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#102820">
+  <meta name="description" content="Классический пасьянс Косынка с двумя режимами, решаемыми раскладами и коллекцией оформлений.">
+  <title>Пасьянс Косынка</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%23102820'/%3E%3Ctext x='24' y='36' text-anchor='middle' font-size='36' fill='%23e9c78a'%3E%E2%99%A0%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="js/engine.js"></script>
+  <script defer src="js/deals.js"></script>
+  <script defer src="js/sdk.js"></script>
+  <script defer src="js/game.js"></script>
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div class="top-inner">
+        <div class="brand"><span class="brand-mark" aria-hidden="true">♠</span><div><small>ПАСЬЯНС</small><h1>Косынка</h1></div></div>
+        <div class="mode" id="header-modes" role="group" aria-label="Режим раздачи">
+          <button data-mode="1" type="button">По 1 карте</button><button data-mode="3" type="button">По 3 карты</button>
+        </div>
+        <div class="top-actions">
+          <button class="wallet" id="shop" type="button" aria-label="Магазин и баланс"><span class="coin" aria-hidden="true">◆</span><strong id="coins">0</strong></button>
+          <button class="icon" id="sound" type="button" aria-label="Звук" title="Звук"></button>
+          <button class="icon" id="menu" type="button" aria-label="Меню" title="Меню">☰</button>
+        </div>
+      </div>
+    </header>
+    <main class="main">
+      <section class="stats" aria-label="Статистика партии">
+        <div class="stat"><small>ОЧКИ</small><strong id="score">0</strong></div>
+        <div class="stat"><small>ВРЕМЯ</small><strong id="timer">0:00</strong></div>
+        <div class="stat"><small>ХОДЫ</small><strong id="moves">0</strong></div>
+        <div class="stat"><small>СЕРИЯ</small><strong id="streak">0</strong></div>
+        <div class="chest"><span class="chest-icon" aria-hidden="true">▣</span><div><span id="chest-label">До сундука: 0/5 побед</span><progress id="chest-progress" max="5" value="0"></progress></div></div>
+      </section>
+      <section class="board" id="board" aria-label="Карточный стол">
+        <div class="market" id="market"></div>
+        <div class="tableau" id="tableau"></div>
+      </section>
+    </main>
+    <footer class="bottom">
+      <div class="bottom-inner">
+        <div class="tools" aria-label="Бустеры">
+          <button id="undo" type="button"><span aria-hidden="true">↶</span><span>Отмена<small>5 монет</small></span></button>
+          <button id="hint" type="button"><span aria-hidden="true">✧</span><span>Подсказка<small>3 монеты</small></span></button>
+          <button id="joker" type="button"><span aria-hidden="true">♢</span><span>Джокер<small>За видео</small></span></button>
+        </div>
+        <button class="primary" id="new" type="button">Новая игра</button>
+        <button class="primary" id="auto" type="button" hidden>Автосбор</button>
+      </div>
+    </footer>
+  </div>
+  <div id="effects" aria-hidden="true"></div>
+  <div id="toast" role="status" hidden></div>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+</body>
+</html>
