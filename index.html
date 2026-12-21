@@ -37,7 +37,16 @@
         <div class="chest"><span class="chest-icon" aria-hidden="true">▣</span><div><span id="chest-label">До сундука: 0/5 побед</span><progress id="chest-progress" max="5" value="0"></progress></div></div>
       </section>
       <section class="board" id="board" aria-label="Карточный стол">
-        <div class="market" id="market"></div>
+        <div class="top-row" id="top-row" role="group" aria-label="Колода, сброс и дома">
+          <div class="pile stock" data-pile="stock" data-col="0">
+            <button class="slot card back" type="button" data-area="stock" aria-label="Взять из колоды"><span class="pip" aria-hidden="true">♠</span></button>
+          </div>
+          <div class="pile waste" data-pile="waste" data-col="0" role="group" aria-label="Сброс"><span class="slot" aria-hidden="true">·</span></div>
+          <div class="pile home" data-pile="home" data-col="0" role="group" aria-label="Дом пик"><span class="slot" aria-hidden="true">♠</span></div>
+          <div class="pile home" data-pile="home" data-col="1" role="group" aria-label="Дом червей"><span class="slot" aria-hidden="true">♥</span></div>
+          <div class="pile home" data-pile="home" data-col="3" role="group" aria-label="Дом бубен"><span class="slot" aria-hidden="true">♦</span></div>
+          <div class="pile home" data-pile="home" data-col="2" role="group" aria-label="Дом треф"><span class="slot" aria-hidden="true">♣</span></div>
+        </div>
         <div class="tableau" id="tableau"></div>
       </section>
     </main>

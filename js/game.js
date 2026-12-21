@@ -2,7 +2,9 @@
   'use strict';
   const E = globalThis.Klondike, SDK = globalThis.GameSDK;
   const $ = id => document.getElementById(id);
-  const board = $('board'), market = $('market'), tableau = $('tableau'), dialog = $('dialog'), effects = $('effects');
+  const board = $('board'), topRow = $('top-row'), tableau = $('tableau'), dialog = $('dialog'), effects = $('effects');
+  const stockButton = topRow.querySelector('.stock button'), waste = topRow.querySelector('.waste');
+  const homes = [...topRow.querySelectorAll('.home')];
   const suits = ['♠', '♥', '♣', '♦'];
   const suitNames = ['пики', 'червы', 'трефы', 'бубны'];
   const rankNames = ['Туз', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'Валет', 'Дама', 'Король'];
@@ -166,23 +168,6 @@
     return card;
   }
 
-  function pile(parent, area, col, symbol, label) {
-    const el = document.createElement('div');
-    el.className = 'pile ' + area;
-    Object.assign(el.dataset, { pile: area, col });
-    const slot = document.createElement(area === 'stock' ? 'button' : 'span');
-    slot.className = 'slot';
-    slot.textContent = symbol;
-    if (area === 'stock') {
-      slot.type = 'button';
-      slot.dataset.area = 'stock';
-      slot.setAttribute('aria-label', label);
-    } else slot.setAttribute('aria-hidden', 'true');
-    el.append(slot);
-    parent.append(el);
-    return el;
-  }
-
   function renderStats() {
     $('coins').textContent = profile.coins;
     $('score').textContent = round.score;
@@ -215,7 +200,7 @@
   }
 
   function sizeTable() {
-    const height = market.querySelector('.slot')?.offsetHeight || 0;
+    const height = topRow.clientHeight;
     const room = Math.max(0, tableau.clientHeight - height);
     Array.from(tableau.children).forEach((el, col) => {
       const cards = round.state.table[col];
@@ -230,20 +215,20 @@
   }
 
   function render() {
-    market.replaceChildren();
-    tableau.replaceChildren();
     const state = round.state;
-    const stock = pile(market, 'stock', 0, state.waste.length ? '↻' : '·', 'Вернуть сброс в колоду');
-    if (state.stock.length) {
-      const card = makeCard(-state.stock[0], 'stock', 0, 0);
-      card.setAttribute('aria-label', 'Взять из колоды: ' + state.stock.length + ' осталось');
-      stock.firstChild.tabIndex = -1;
-      stock.append(card);
-    } else {
-      stock.firstChild.classList.toggle('recycle', Boolean(state.waste.length));
-      stock.firstChild.disabled = !state.waste.length;
-    }
-    const waste = pile(market, 'waste', 0, '·', 'Сброс');
+    const hasStock = state.stock.length > 0;
+    const canRecycle = !hasStock && state.waste.length > 0;
+    stockButton.classList.toggle('card', hasStock);
+    stockButton.classList.toggle('back', hasStock);
+    stockButton.classList.toggle('recycle', canRecycle);
+    stockButton.disabled = !hasStock && !canRecycle;
+    stockButton.setAttribute('aria-label', hasStock ? 'Взять из колоды: ' + state.stock.length + ' осталось'
+      : canRecycle ? 'Вернуть сброс в колоду' : 'Колода пуста');
+    const stockSymbol = stockButton.firstElementChild;
+    stockSymbol.classList.toggle('pip', hasStock);
+    stockSymbol.textContent = hasStock ? '♠' : canRecycle ? '↻' : '·';
+
+    topRow.querySelectorAll('.waste .card, .home .card').forEach(card => card.remove());
     const visible = state.waste.slice(-state.mode);
     visible.forEach((value, i) => {
       const card = makeCard(value, 'waste', 0, 0);
@@ -252,14 +237,22 @@
       card.style.transform = 'translateX(' + i * 18 + '%)';
       waste.append(card);
     });
-    market.append(document.createElement('div'));
-    for (const suit of [0, 1, 3, 2]) {
+    for (const home of homes) {
+      const suit = Number(home.dataset.col);
       const height = state.home[suit];
-      const el = pile(market, 'home', suit, suits[suit], 'Дом');
-      if (height) el.append(makeCard(13 * suit + height, 'home', suit, 0));
+      if (height) home.append(makeCard(13 * suit + height, 'home', suit, 0));
     }
+    tableau.replaceChildren();
     state.table.forEach((cards, col) => {
-      const el = pile(tableau, 'table', col, '·', 'Столбец');
+      const el = document.createElement('div');
+      el.className = 'pile table';
+      Object.assign(el.dataset, { pile: 'table', col });
+      const slot = document.createElement('span');
+      slot.className = 'slot';
+      slot.textContent = '·';
+      slot.setAttribute('aria-hidden', 'true');
+      el.append(slot);
+      tableau.append(el);
       cards.forEach((value, row) => {
         const card = makeCard(value, 'table', col, row);
         if (value < 0 && !joker) card.tabIndex = -1;
@@ -325,7 +318,7 @@
         if (reveal < 0) flipped = -reveal;
       }
     } else if (action.type === 'draw' && before.stock.length) {
-      const start = market.querySelector('.stock .card')?.getBoundingClientRect();
+      const start = stockButton.getBoundingClientRect();
       origins = before.stock.slice(0, before.mode).map(id => [id, start]);
     } else if (action.type === 'joker') {
       flipped = -before.table[action.col][action.row];
@@ -416,8 +409,16 @@
       return;
     }
     const target = E.targets(round.state, from)[0];
+    if (target?.to.area === 'home' && event.pointerType === 'mouse' && event.detail) return;
     if (target) perform(target);
     else if (!el.classList.contains('back')) notify('Нет доступного места для этой карты.');
+  });
+  board.addEventListener('dblclick', event => {
+    if (!available() || joker || performance.now() < suppressClick) return;
+    const el = event.target.closest('.card[data-area=table], .card[data-area=waste]');
+    if (!el || el.classList.contains('peek')) return;
+    const target = E.targets(round.state, fromCard(el))[0];
+    if (target?.to.area === 'home') perform(target);
   });
   async function withAd(reward) {
     if (locked) return false;
@@ -464,8 +465,8 @@
     buyBoost(3, () => {
       clearHint();
       if (action.type === 'draw') {
-        market.querySelector('.stock :last-child')?.classList.add('hint-glow');
-        market.querySelector('.waste .slot')?.classList.add('hint-glow');
+        stockButton.classList.add('hint-glow');
+        waste.firstElementChild.classList.add('hint-glow');
         notify(round.state.stock.length ? 'Возьмите карты из колоды.' : 'Верните сброс в колоду.');
       } else {
         const [id] = E.cardsAt(round.state, action.from);
@@ -508,10 +509,10 @@
 
   function salute() {
     if (reduceMotion.matches || !Element.prototype.animate) return;
-    const homes = [...market.querySelectorAll('.home')].map(el => el.getBoundingClientRect());
+    const homeRects = homes.map(el => el.getBoundingClientRect());
     const height = window.innerHeight, width = window.innerWidth;
     for (let i = 0; i < 52; i++) {
-      const source = homes[i % 4];
+      const source = homeRects[i % 4];
       setTimeout(() => {
         if (!round.won) return;
         const card = ghost(makeCard(i + 1, 'celebration', 0, 0), source);
@@ -627,7 +628,7 @@
     createRound(mode, kind);
     sound('deal');
     if (!reduceMotion.matches) {
-      const start = market.querySelector('.stock')?.getBoundingClientRect();
+      const start = stockButton.getBoundingClientRect();
       tableau.querySelectorAll('.card').forEach(card => fly(card, start));
     }
   }
