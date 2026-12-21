@@ -9,6 +9,17 @@
   const suitNames = ['пики', 'червы', 'трефы', 'бубны'];
   const rankNames = ['Туз', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'Валет', 'Дама', 'Король'];
   const ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+  const iconShapes = {
+    sound: '<path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"/>',
+    mute: '<path d="M4 9h4l5-4v14l-5-4H4zM16 10l4 4m0-4-4 4"/>',
+    recycle: '<path d="M20 8a8 8 0 0 0-14-2L3 9m0-5v5h5m-4 7a8 8 0 0 0 14 2l3-3m0 5v-5h-5"/>',
+    empty: '<circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/>',
+    close: '<path d="m6 6 12 12M18 6 6 18"/>',
+    coin: '<circle cx="12" cy="12" r="9"/><path d="m12 8 3 4-3 4-3-4z"/>',
+    video: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>'
+  };
+  const icon = name => '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" ' +
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + iconShapes[name] + '</svg>';
   const key = 'klondike.v1';
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const pauseReasons = new Set();
@@ -177,8 +188,11 @@
     $('chest-label').textContent = 'До сундука: ' + chest + '/5 побед';
     $('chest-progress').value = chest;
     $('chest-progress').setAttribute('aria-label', $('chest-label').textContent);
-    $('sound').textContent = profile.sound ? '♫' : '♪̸';
-    $('sound').setAttribute('aria-pressed', profile.sound);
+    const soundButton = $('sound');
+    if (soundButton.getAttribute('aria-pressed') !== String(profile.sound)) {
+      soundButton.innerHTML = icon(profile.sound ? 'sound' : 'mute');
+      soundButton.setAttribute('aria-pressed', profile.sound);
+    }
     $('undo').disabled = locked || round.won || !round.history.length;
     $('hint').disabled = locked || round.won;
     $('joker').disabled = locked || round.won || E.allOpen(round.state);
@@ -186,7 +200,7 @@
     $('new').disabled = locked;
     $('auto').hidden = round.won || !E.allOpen(round.state);
     $('auto').disabled = locked;
-    $('auto').textContent = auto ? 'Автосбор…' : 'Автосбор';
+    $('auto').textContent = auto ? 'Автосбор...' : 'Автосбор';
     document.querySelectorAll('#header-modes button').forEach(button => {
       button.setAttribute('aria-pressed', Number(button.dataset.mode) === round.mode);
       button.disabled = locked;
@@ -226,7 +240,8 @@
       : canRecycle ? 'Вернуть сброс в колоду' : 'Колода пуста');
     const stockSymbol = stockButton.firstElementChild;
     stockSymbol.classList.toggle('pip', hasStock);
-    stockSymbol.textContent = hasStock ? '♠' : canRecycle ? '↻' : '·';
+    if (hasStock) stockSymbol.textContent = '♠';
+    else stockSymbol.innerHTML = icon(canRecycle ? 'recycle' : 'empty');
 
     topRow.querySelectorAll('.waste .card, .home .card').forEach(card => card.remove());
     const visible = state.waste.slice(-state.mode);
@@ -249,7 +264,7 @@
       Object.assign(el.dataset, { pile: 'table', col });
       const slot = document.createElement('span');
       slot.className = 'slot';
-      slot.textContent = '·';
+      slot.innerHTML = icon('empty');
       slot.setAttribute('aria-hidden', 'true');
       el.append(slot);
       tableau.append(el);
@@ -561,7 +576,7 @@
     cancelDrag();
     $('toast').hidden = true;
     document.body.append($('toast'));
-    dialog.innerHTML = '<button type="button" class="close" aria-label="Закрыть" data-command="close">×</button>' +
+    dialog.innerHTML = '<button type="button" class="close" aria-label="Закрыть" data-command="close">' + icon('close') + '</button>' +
       '<h2 id="dialog-title">' + title + '</h2>' + body;
     if (!dialog.open) dialog.showModal();
     syncPause('dialog', true);
@@ -576,12 +591,12 @@
     const breakdown = [
       round.autoBonus ? 'Автосбор +' + round.autoBonus : '',
       round.chest ? 'Сундук за пять побед +' + round.chest : ''
-    ].filter(Boolean).join(' · ');
-    modal('Пасьянс собран!', '<div class="win-coins">+' + round.reward + ' ◆</div>' +
-      '<p>' + round.score + ' очков · ' + round.moves + ' ходов · ' + $('timer').textContent + '</p>' +
+    ].filter(Boolean).join(', ');
+    modal('Пасьянс собран!', '<div class="win-coins">+' + round.reward + ' ' + icon('coin') + '</div>' +
+      '<p>' + round.score + ' очков, ' + round.moves + ' ходов, ' + $('timer').textContent + '</p>' +
       (breakdown ? '<p>' + breakdown + '</p>' : '') +
       '<div class="dialog-actions">' +
-      (round.doubled ? '<p>Двойная награда получена.</p>' : '<button type="button" class="primary" data-reward data-command="double">Забрать ×2 (+' +
+      (round.doubled ? '<p>Двойная награда получена.</p>' : '<button type="button" class="primary" data-reward data-command="double">Удвоить награду (+' +
         round.reward + ' монет) за рекламу</button>') +
       '<button type="button" class="secondary" data-command="new">Новая игра</button></div>');
   }
@@ -637,7 +652,7 @@
     modal('Меню', '<p>Выберите режим раздачи или оформление стола.</p><div class="dialog-actions">' +
       '<button class="secondary" data-command="mode1">По 1 карте</button>' +
       '<button class="secondary" data-command="mode3">По 3 карты</button>' +
-      '<button class="secondary" data-command="shop">Столы и рубашки · ' + profile.coins + ' ◆</button>' +
+      '<button class="secondary" data-command="shop">Столы и рубашки (' + profile.coins + ' ' + icon('coin') + ')</button>' +
       '<button class="secondary" data-command="rules">Как играть</button>' +
       '<button class="secondary" data-command="share">Поделиться</button>' +
       (SDK.canFavorite() ? '<button class="secondary" data-command="favorite">В избранное</button>' : '') +
@@ -655,13 +670,14 @@
     return '<div class="options">' + items.map(([id, title, price, color]) =>
       '<button class="option" data-item="' + id + '" data-item-type="' + type + '" aria-pressed="' + (profile[type] === id) + '">' +
       '<span class="swatch" style="--swatch:' + color + '" aria-hidden="true">' + (type === 'back' ? '♠' : '') + '</span>' +
-      '<span>' + title + '<small>' + (profile[type] === id ? 'Выбрано' : profile.owned.includes(id) ? 'Куплено' : price + ' ◆') +
+      '<span>' + title + '<small>' + (profile[type] === id ? 'Выбрано' : profile.owned.includes(id) ? 'Куплено' : price + ' ' + icon('coin')) +
       '</small></span></button>').join('') + '</div>';
   }
 
   function showShop() {
     modal('Столы и рубашки', '<div class="dialog-actions"><strong class="wallet">' + profile.coins +
-      ' ◆</strong><button class="primary" data-reward data-command="coins">+50 монет 🎬</button></div><h3>Сукно</h3>' +
+      ' ' + icon('coin') + '</strong><button class="primary" data-reward data-command="coins" aria-label="Получить 50 монет за видео">+50 монет ' +
+      icon('video') + '</button></div><h3>Сукно</h3>' +
       shopOptions(themeItems, 'felt') + '<h3>Рубашки</h3>' + shopOptions(backItems, 'back'));
   }
 

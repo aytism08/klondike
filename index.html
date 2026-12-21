@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#102820">
   <meta name="description" content="Классический пасьянс Косынка с двумя режимами, решаемыми раскладами и коллекцией оформлений.">
   <title>Пасьянс Косынка</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%23102820'/%3E%3Ctext x='24' y='36' text-anchor='middle' font-size='36' fill='%23e9c78a'%3E%E2%99%A0%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%23102820'/%3E%3Cpath fill='%23e9c78a' d='M24 8c-4 7-14 11-14 18a7 7 0 0 0 12 5c0 4-2 7-4 9h12c-2-2-4-5-4-9a7 7 0 0 0 12-5c0-7-10-11-14-18Z'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
   <script defer src="js/engine.js"></script>
   <script defer src="js/deals.js"></script>
@@ -22,9 +22,9 @@
           <button data-mode="1" type="button">По 1 карте</button><button data-mode="3" type="button">По 3 карты</button>
         </div>
         <div class="top-actions">
-          <button class="wallet" id="shop" type="button" aria-label="Магазин и баланс"><span class="coin" aria-hidden="true">◆</span><strong id="coins">0</strong></button>
+          <button class="wallet" id="shop" type="button" aria-label="Магазин и баланс"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m12 8 3 4-3 4-3-4z"/></svg><strong id="coins">0</strong></button>
           <button class="icon" id="sound" type="button" aria-label="Звук" title="Звук"></button>
-          <button class="icon" id="menu" type="button" aria-label="Меню" title="Меню">☰</button>
+          <button class="icon" id="menu" type="button" aria-label="Меню" title="Меню"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
         </div>
       </div>
     </header>
@@ -34,14 +34,17 @@
         <div class="stat"><small>ВРЕМЯ</small><strong id="timer">0:00</strong></div>
         <div class="stat"><small>ХОДЫ</small><strong id="moves">0</strong></div>
         <div class="stat"><small>СЕРИЯ</small><strong id="streak">0</strong></div>
-        <div class="chest"><span class="chest-icon" aria-hidden="true">▣</span><div><span id="chest-label">До сундука: 0/5 побед</span><progress id="chest-progress" max="5" value="0"></progress></div></div>
+        <div class="chest">
+          <svg class="ui-icon chest-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 10V8a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v2M3 10h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM7 4v6m10-6v6"/><rect x="10" y="10" width="4" height="4" rx="1"/></svg>
+          <div><span id="chest-label">До сундука: 0/5 побед</span><progress id="chest-progress" max="5" value="0"></progress></div>
+        </div>
       </section>
       <section class="board" id="board" aria-label="Карточный стол">
         <div class="top-row" id="top-row" role="group" aria-label="Колода, сброс и дома">
           <div class="pile stock" data-pile="stock" data-col="0">
             <button class="slot card back" type="button" data-area="stock" aria-label="Взять из колоды"><span class="pip" aria-hidden="true">♠</span></button>
           </div>
-          <div class="pile waste" data-pile="waste" data-col="0" role="group" aria-label="Сброс"><span class="slot" aria-hidden="true">·</span></div>
+          <div class="pile waste" data-pile="waste" data-col="0" role="group" aria-label="Сброс"><span class="slot" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></span></div>
           <div class="pile home" data-pile="home" data-col="0" role="group" aria-label="Дом пик"><span class="slot" aria-hidden="true">♠</span></div>
           <div class="pile home" data-pile="home" data-col="1" role="group" aria-label="Дом червей"><span class="slot" aria-hidden="true">♥</span></div>
           <div class="pile home" data-pile="home" data-col="3" role="group" aria-label="Дом бубен"><span class="slot" aria-hidden="true">♦</span></div>
@@ -53,9 +56,9 @@
     <footer class="bottom">
       <div class="bottom-inner">
         <div class="tools" aria-label="Бустеры">
-          <button id="undo" type="button"><span aria-hidden="true">↶</span><span>Отмена<small>5 монет</small></span></button>
-          <button id="hint" type="button"><span aria-hidden="true">✧</span><span>Подсказка<small>3 монеты</small></span></button>
-          <button id="joker" type="button"><span aria-hidden="true">♢</span><span>Джокер<small>За видео</small></span></button>
+          <button id="undo" type="button"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 5-5 5 5 5M4 10h10a5 5 0 0 1 0 10h-3"/></svg><span>Отмена<small>5 монет</small></span></button>
+          <button id="hint" type="button"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3c1.2 5.5 3.5 7.8 9 9-5.5 1.2-7.8 3.5-9 9-1.2-5.5-3.5-7.8-9-9 5.5-1.2 7.8-3.5 9-9Z"/></svg><span>Подсказка<small>3 монеты</small></span></button>
+          <button id="joker" type="button"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="m12 7 3.5 5-3.5 5-3.5-5z"/></svg><span>Джокер<small>За видео</small></span></button>
         </div>
         <button class="primary" id="new" type="button">Новая игра</button>
         <button class="primary" id="auto" type="button" hidden>Автосбор</button>

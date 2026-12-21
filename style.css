@@ -25,7 +25,7 @@ h1{margin:0;font:700 clamp(21px,4vw,30px)/1.04 Georgia,serif}
 .icon,.wallet{height:37px;min-width:36px;border-color:var(--line);background:#ffffff08}
 .icon{font:19px Georgia,serif;padding:0 6px}
 .wallet{display:flex;align-items:center;gap:6px;color:var(--gold);padding:0 10px;font-variant-numeric:tabular-nums}
-.coin{font-size:.85em}
+.ui-icon{display:inline-block;width:1em;height:1em;vertical-align:-.125em;flex:none;pointer-events:none}
 .main{width:min(100%,900px);min-height:0;margin:auto;height:100%;padding:clamp(7px,1.6dvh,18px) clamp(8px,2.3vw,22px) 3px;display:flex;flex-direction:column;gap:clamp(6px,2.4dvh,22px)}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(146px,1.8fr);border:1px solid var(--line);border-radius:12px;background:#001b142c;padding:7px 0;align-items:center}
 .stat{display:grid;justify-items:center;gap:2px;border-right:1px solid var(--line);font-variant-numeric:tabular-nums}
@@ -64,7 +64,7 @@ body[data-back=sun] .card.back{background:repeating-conic-gradient(from 45deg,#7
 .board.joker .card.back[data-area=table]{outline:2px solid #fbd580;outline-offset:-4px;cursor:crosshair}
 .tools{display:flex;gap:5px}
 .tools button{display:flex;align-items:center;gap:7px;padding:5px clamp(5px,1.5vw,12px);border-color:var(--line);background:#fff1;text-align:left;font-weight:650}
-.tools button>span:first-child{color:var(--gold);font:25px/1 Georgia,serif}
+.tools .ui-icon{color:var(--gold);font-size:25px}
 .tools small{display:block;font-size:9px;color:var(--muted);font-weight:500;white-space:nowrap}
 .primary{background:linear-gradient(#f3d592,#deb36c);color:#292017;border-color:#f8e3b7;font-weight:780;padding:9px 13px;white-space:nowrap;box-shadow:0 2px 5px #0004}
 @media(hover:hover){button:not(:disabled):hover{filter:brightness(1.12)}}
@@ -107,7 +107,7 @@ dialog input{max-width:100%;width:100%;padding:7px}
   .chest-icon{font-size:14px}
   .bottom-inner{gap:5px;padding-block:6px}
   .tools button{gap:3px;font-size:10px;padding:5px 4px}
-  .tools button>span:first-child{font-size:17px}
+  .tools .ui-icon{font-size:17px}
   .tools small{font-size:8px}
   .primary{font-size:12px;padding:8px 7px}
   .bottom-inner{flex-wrap:wrap}
